@@ -35,16 +35,21 @@
             display: block; margin-top: 4px; font-size: 12px; color: #555;
         }
 
-        .legend {
-            background: rgba(255,255,255,0.95); padding: 8px 12px;
-            border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-            font-size: 11px; line-height: 1.6;
+        /* Stile per il testo Iscritti UIL */
+        .iscritti-uil {
+            display: block;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #ccc;
+            font-size: 12px;
+            font-weight: bold; 
+            color: #333;
         }
-        .legend-title { font-weight: bold; font-size: 12px; margin-bottom: 4px; color: #2c3e50; }
-        .legend-item { display: flex; align-items: center; margin: 2px 0; }
-        .legend-swatch {
-            display: inline-block; width: 14px; height: 14px; border-radius: 50%;
-            margin-right: 6px; border: 1px solid white; box-shadow: 0 0 2px rgba(0,0,0,0.3); flex-shrink: 0;
+        .iscritti-numero {
+            /* Numeri: 17px (12px base + 5px), in rosso */
+            font-size: 17px; 
+            color: red;
+            font-weight: 900;
         }
     </style>
 </head>
@@ -54,6 +59,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    
+    <!-- QUI RICHIAMIAMO IL FILE ESTERNO CON I DATI UIL -->
+    <script src="dati_uil.js"></script>
 
     <script>
         // =============================================================
@@ -65,7 +73,24 @@
         }).addTo(map);
 
         // =============================================================
-        // 2. DATI DEI COMUNI (Popolazione e Note)
+        // 2. FUNZIONE GENERATRICE DEL TESTO UIL (Aggiornata per lo "0")
+        // =============================================================
+        function generaTestoUIL(numero) {
+            // Se il numero è "0", vuoto, o non definito, mostra il messaggio
+            const numString = String(numero !== undefined && numero !== null ? numero : "0").trim();
+            
+            let contenuto;
+            if (numString === "0" || numString === "") {
+                contenuto = "Non ci sono iscritti!";
+            } else {
+                contenuto = numString;
+            }
+            
+            return `<div class="iscritti-uil">Iscritti UIL PA n. <span class="iscritti-numero">${contenuto}</span></div>`;
+        }
+
+        // =============================================================
+        // 3. DATI DEI COMUNI (Popolazione e Note)
         // =============================================================
         const popolazioni = {
             "Acquedolci": 5800, "Alcara li Fusi": 2000, "Alì": 700, "Alì Terme": 2600,
@@ -82,8 +107,8 @@
             "Limina": 900, "Lipari": 12700, "Longi": 1500, "Malfa": 1000,
             "Malvagna": 700, "Mandanici": 600, "Mazzarrà Sant'Andrea": 1500, "Merì": 2200,
             "Messina": 217033, "Milazzo": 29830, "Militello Rosmarino": 1200, "Mirto": 1000,
-            "Mistretta": 4200, "Mojo Alcantara": 700, "Monforte San Giorgio": 2700,
-            "Mongiuffi Melia": 600, "Montagnareale": 1500, "Montalbano Elicona": 2200,
+            "Mistretta": 4200, "Mojo Alcantara": 700, "Moio Alcantara": 700,
+            "Monforte San Giorgio": 2700, "Mongiuffi Melia": 600, "Montagnareale": 1500, "Montalbano Elicona": 2200,
             "Motta Camastra": 800, "Motta d'Affermo": 700, "Naso": 3700,
             "Nizza di Sicilia": 3700, "Novara di Sicilia": 1200, "Oliveri": 2100,
             "Pace del Mela": 6000, "Pagliara": 1200, "Patti": 12800, "Pettineo": 1300,
@@ -98,7 +123,8 @@
             "Santa Teresa di Riva": 9300, "Santo Stefano di Camastra": 4500,
             "Saponara": 3800, "Savoca": 1800, "Scaletta Zanclea": 2000, "Sinagra": 2600,
             "Spadafora": 5000, "Taormina": 10900, "Terme Vigliatore": 7000,
-            "Torregrotta": 7400, "Torrenova": 4200, "Tortorici": 6000, "Tripi": 800,
+            "Torregrotta": 7400, "Torrenova": 4200, "Tortorici": 6000, "Tripi": 800, 
+            "Tripi - Abakainon": 800, 
             "Tusa": 2900, "Ucria": 1000, "Valdina": 1300, "Venetico": 3900,
             "Villafranca Tirrena": 8500
         };
@@ -158,6 +184,7 @@
             "Mirto": "Borgo sui Nebrodi, con un antico castello.",
             "Mistretta": "Antico borgo medievale sui Nebrodi, sede ospedaliera.",
             "Mojo Alcantara": "Borgo ai piedi dell'Etna.",
+            "Moio Alcantara": "Borgo ai piedi dell'Etna.",
             "Monforte San Giorgio": "Borgo medievale sui Peloritani.",
             "Mongiuffi Melia": "Borgo collinare della zona ionica.",
             "Montagnareale": "Borgo sui Nebrodi.",
@@ -206,7 +233,8 @@
             "Torregrotta": "Centro collinare della zona tirrenica.",
             "Torrenova": "Borgo sui Nebrodi.",
             "Tortorici": "Borgo medievale sui Nebrodi, con un castello.",
-            "Tripi": "Antico borgo sui Peloritani, con reperti archeologici (Abakainon).",
+            "Tripi": "Antico borgo sui Peloritani, con reperti archeologici.",
+            "Tripi - Abakainon": "Antico borgo sui Peloritani, con reperti archeologici (Abakainon).",
             "Tusa": "Borgo medievale sui Nebrodi, con rovine antiche.",
             "Ucria": "Borgo sui Nebrodi.",
             "Valdina": "Piccolo comune collinare della zona tirrenica.",
@@ -215,47 +243,40 @@
         };
 
         // =============================================================
-        // 3. DISTRETTI SANITARI ASP 5 E COLORI
+        // 4. DISTRETTI SANITARI ASP 5 E COLORI
         // =============================================================
         const comuniPerDistretto = {
-            // Distretto di Messina
             "Messina": "Messina", "Villafranca Tirrena": "Messina", "Rometta": "Messina",
             "Saponara": "Messina", "Alì": "Messina", "Alì Terme": "Messina",
             "Fiumedinisi": "Messina", "Furci Siculo": "Messina", "Itala": "Messina",
             "Mandanici": "Messina", "Nizza di Sicilia": "Messina", "Pagliara": "Messina",
             "Roccalumera": "Messina", "Scaletta Zanclea": "Messina",
 
-            // Distretto di Barcellona Pozzo di Gotto
             "Barcellona Pozzo di Gotto": "Barcellona Pozzo di Gotto", "Basicò": "Barcellona Pozzo di Gotto",
             "Castroreale": "Barcellona Pozzo di Gotto", "Falcone": "Barcellona Pozzo di Gotto",
             "Fondachelli-Fantina": "Barcellona Pozzo di Gotto", "Furnari": "Barcellona Pozzo di Gotto",
             "Mazzarrà Sant'Andrea": "Barcellona Pozzo di Gotto", "Merì": "Barcellona Pozzo di Gotto",
             "Montalbano Elicona": "Barcellona Pozzo di Gotto", "Novara di Sicilia": "Barcellona Pozzo di Gotto",
             "Rodì Milici": "Barcellona Pozzo di Gotto", "Terme Vigliatore": "Barcellona Pozzo di Gotto",
-            "Tripi": "Barcellona Pozzo di Gotto",
+            "Tripi": "Barcellona Pozzo di Gotto", "Tripi - Abakainon": "Barcellona Pozzo di Gotto",
 
-            // Distretto di Milazzo
             "Milazzo": "Milazzo", "Condrò": "Milazzo", "Gualtieri Sicaminò": "Milazzo",
             "Monforte San Giorgio": "Milazzo", "Pace del Mela": "Milazzo", "Roccavaldina": "Milazzo",
             "San Filippo del Mela": "Milazzo", "San Pier Niceto": "Milazzo",
             "Santa Lucia del Mela": "Milazzo", "Spadafora": "Milazzo", "Torregrotta": "Milazzo",
             "Valdina": "Milazzo", "Venetico": "Milazzo",
 
-            // Distretto di Lipari
             "Lipari": "Lipari", "Leni": "Lipari", "Malfa": "Lipari", "Santa Marina Salina": "Lipari",
 
-            // Distretto di Patti
             "Patti": "Patti", "Brolo": "Patti", "Ficarra": "Patti", "Floresta": "Patti",
             "Gioiosa Marea": "Patti", "Librizzi": "Patti", "Montagnareale": "Patti",
             "Oliveri": "Patti", "Piraino": "Patti", "Raccuja": "Patti", "San Piero Patti": "Patti",
             "Sant'Angelo di Brolo": "Patti", "Sinagra": "Patti", "Ucria": "Patti",
 
-            // Distretto di Mistretta
             "Mistretta": "Mistretta", "Castel di Lucio": "Mistretta", "Motta d'Affermo": "Mistretta",
             "Pettineo": "Mistretta", "Reitano": "Mistretta", "Santo Stefano di Camastra": "Mistretta",
             "Tusa": "Mistretta",
 
-            // Distretto di Sant'Agata di Militello
             "Sant'Agata di Militello": "Sant'Agata di Militello", "Capo d'Orlando": "Sant'Agata di Militello",
             "Capri Leone": "Sant'Agata di Militello", "Frazzanò": "Sant'Agata di Militello",
             "Galati Mamertino": "Sant'Agata di Militello", "Longi": "Sant'Agata di Militello",
@@ -267,15 +288,16 @@
             "Castell'Umberto": "Sant'Agata di Militello", "Torrenova": "Sant'Agata di Militello",
             "Capizzi": "Sant'Agata di Militello",
 
-            // Distretto di Taormina
             "Taormina": "Taormina", "Antillo": "Taormina", "Casalvecchio Siculo": "Taormina",
             "Castelmola": "Taormina", "Cesarò": "Taormina", "Forza d'Agrò": "Taormina",
             "Francavilla di Sicilia": "Taormina", "Gaggi": "Taormina", "Gallodoro": "Taormina",
             "Giardini Naxos": "Taormina", "Graniti": "Taormina", "Letojanni": "Taormina",
-            "Limina": "Taormina", "Malvagna": "Taormina", "Mojo Alcantara": "Taormina",
+            "Limina": "Taormina", "Malvagna": "Taormina", 
+            "Mojo Alcantara": "Taormina", "Moio Alcantara": "Taormina",
             "Mongiuffi Melia": "Taormina", "Motta Camastra": "Taormina", "Roccafiorita": "Taormina",
             "Roccella Valdemone": "Taormina", "San Teodoro": "Taormina",
-            "Santa Domenica Vittoria": "Taormina", "Savoca": "Taormina", "Sant'Alessio Siculo": "Taormina"
+            "Santa Domenica Vittoria": "Taormina", "Savoca": "Taormina", 
+            "Sant'Alessio Siculo": "Taormina", "Santa Teresa di Riva": "Taormina"
         };
 
         const coloriDistretti = {
@@ -292,7 +314,7 @@
         };
 
         // =============================================================
-        // 4. STRUTTURE SANITARIE ASP 5
+        // 5. STRUTTURE SANITARIE ASP 5
         // =============================================================
         const struttureAsp = [
             { nome: "Poliambulatorio Messina Nord", lat: 38.2200, lng: 15.5500, tipo: "Poliambulatorio", distretto: "Messina" },
@@ -310,442 +332,60 @@
         ];
 
         // =============================================================
-        // 5. FUNZIONI LOCALI (Servizi dello Stato, Regione, Provincia)
+        // 6. FUNZIONI LOCALI
         // =============================================================
         const funzioniLocali = [
-            // --- INPS ---
-            { 
-                nome: "INPS - Sede Provinciale di Messina", 
-                categoria: "INPS", 
-                icona: "fa-id-card",
-                colore: "#007bff",
-                lat: 38.1930, lng: 15.5545, 
-                indirizzo: "Via G. Garibaldi, 245 - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            { 
-                nome: "INPS - Agenzia di Milazzo", 
-                categoria: "INPS", 
-                icona: "fa-id-card",
-                colore: "#007bff",
-                lat: 38.2210, lng: 15.2410, 
-                indirizzo: "Via G. Medici - Milazzo",
-                competenza: "Milazzo, Barcellona P.G., Condrò, Gualtieri Sicaminò, Merì, Monforte San Giorgio, Pace del Mela, Roccavaldina, San Filippo del Mela, San Pier Niceto, Santa Lucia del Mela, Spadafora, Torregrotta, Valdina, Venetico",
-                comuniCompetenza: ["Milazzo", "Barcellona Pozzo di Gotto", "Condrò", "Gualtieri Sicaminò", "Merì", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"]
-            },
-            // --- Agenzia delle Entrate ---
-            { 
-                nome: "Agenzia delle Entrate - Ufficio Territoriale di Messina", 
-                categoria: "Agenzia Entrate", 
-                icona: "fa-file-invoice-dollar",
-                colore: "#28a745",
-                lat: 38.1920, lng: 15.5530, 
-                indirizzo: "Via Santa Cecilia, 45/C - Messina",
-                competenza: "Comuni di: Alì, Alì Terme, Antillo, Casalvecchio Siculo, Fiumedinisi, Forza d'Agrò, Furci Siculo, Itala, Limina, Mandanici, Messina, Nizza di Sicilia, Pagliara, Roccalumera, Sant'Alessio Siculo, Santa Teresa di Riva, Scaletta Zanclea, Saponara, Savoca, Taormina (parziale)",
-                comuniCompetenza: ["Alì", "Alì Terme", "Antillo", "Casalvecchio Siculo", "Fiumedinisi", "Forza d'Agrò", "Furci Siculo", "Itala", "Limina", "Mandanici", "Messina", "Nizza di Sicilia", "Pagliara", "Roccalumera", "Sant'Alessio Siculo", "Santa Teresa di Riva", "Scaletta Zanclea", "Saponara", "Savoca"]
-            },
-            { 
-                nome: "Agenzia delle Entrate - Ufficio Territoriale di Barcellona P.G.", 
-                categoria: "Agenzia Entrate", 
-                icona: "fa-file-invoice-dollar",
-                colore: "#28a745",
-                lat: 38.1510, lng: 15.2170, 
-                indirizzo: "Contrada Coccomelli SNC - Barcellona P.G.",
-                competenza: "Comuni di: Barcellona P.G., Basicò, Castroreale, Falcone, Fondachelli-Fantina, Furnari, Mazzarrà Sant'Andrea, Merì, Montalbano Elicona, Novara di Sicilia, Rodì Milici, Terme Vigliatore, Tripi",
-                comuniCompetenza: ["Barcellona Pozzo di Gotto", "Basicò", "Castroreale", "Falcone", "Fondachelli-Fantina", "Furnari", "Mazzarrà Sant'Andrea", "Merì", "Montalbano Elicona", "Novara di Sicilia", "Rodì Milici", "Terme Vigliatore", "Tripi"]
-            },
-            { 
-                nome: "Agenzia delle Entrate - Ufficio Territoriale di Milazzo", 
-                categoria: "Agenzia Entrate", 
-                icona: "fa-file-invoice-dollar",
-                colore: "#28a745",
-                lat: 38.2200, lng: 15.2400, 
-                indirizzo: "Vico Zirilli - Milazzo",
-                competenza: "Comuni di: Milazzo, Condrò, Gualtieri Sicaminò, Monforte San Giorgio, Pace del Mela, Roccavaldina, San Filippo del Mela, San Pier Niceto, Santa Lucia del Mela, Spadafora, Torregrotta, Valdina, Venetico, Lipari, Leni, Malfa, Santa Marina Salina",
-                comuniCompetenza: ["Milazzo", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico", "Lipari", "Leni", "Malfa", "Santa Marina Salina"]
-            },
-            { 
-                nome: "Agenzia delle Entrate - Ufficio Territoriale di Patti", 
-                categoria: "Agenzia Entrate", 
-                icona: "fa-file-invoice-dollar",
-                colore: "#28a745",
-                lat: 38.1500, lng: 14.9700, 
-                indirizzo: "Via ... - Patti",
-                competenza: "Comuni di: Patti, Brolo, Ficarra, Floresta, Gioiosa Marea, Librizzi, Montagnareale, Oliveri, Piraino, Raccuja, San Piero Patti, Sant'Angelo di Brolo, Sinagra, Ucria",
-                comuniCompetenza: ["Patti", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"]
-            },
-            { 
-                nome: "Agenzia delle Entrate - Ufficio Territoriale di Sant'Agata di Militello", 
-                categoria: "Agenzia Entrate", 
-                icona: "fa-file-invoice-dollar",
-                colore: "#28a745",
-                lat: 38.0700, lng: 14.6300, 
-                indirizzo: "Via ... - Sant'Agata di Militello",
-                competenza: "Comuni di: Sant'Agata di Militello, Capo d'Orlando, Capri Leone, Frazzanò, Galati Mamertino, Longi, Militello Rosmarino, Mirto, San Marco d'Alunzio, Alcara li Fusi, Tortorici, San Salvatore di Fitalia, Acquedolci, San Fratello, Caronia, Naso, Castell'Umberto, Torrenova, Capizzi",
-                comuniCompetenza: ["Sant'Agata di Militello", "Capo d'Orlando", "Capri Leone", "Frazzanò", "Galati Mamertino", "Longi", "Militello Rosmarino", "Mirto", "San Marco d'Alunzio", "Alcara li Fusi", "Tortorici", "San Salvatore di Fitalia", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi"]
-            },
-            { 
-                nome: "Agenzia delle Entrate - Ufficio Territoriale di Taormina", 
-                categoria: "Agenzia Entrate", 
-                icona: "fa-file-invoice-dollar",
-                colore: "#28a745",
-                lat: 37.8500, lng: 15.2800, 
-                indirizzo: "Via ... - Taormina",
-                competenza: "Comuni di: Taormina, Castelmola, Gaggi, Giardini Naxos, Graniti, Letojanni, Malvagna, Mojo Alcantara, Mongiuffi Melia, Motta Camastra, Roccafiorita, Roccella Valdemone, San Teodoro, Santa Domenica Vittoria",
-                comuniCompetenza: ["Taormina", "Castelmola", "Gaggi", "Giardini Naxos", "Graniti", "Letojanni", "Malvagna", "Mojo Alcantara", "Mongiuffi Melia", "Motta Camastra", "Roccafiorita", "Roccella Valdemone", "San Teodoro", "Santa Domenica Vittoria"]
-            },
-            { 
-                nome: "Agenzia delle Entrate - Ufficio Territoriale di Mistretta", 
-                categoria: "Agenzia Entrate", 
-                icona: "fa-file-invoice-dollar",
-                colore: "#28a745",
-                lat: 37.9300, lng: 14.3600, 
-                indirizzo: "Via ... - Mistretta",
-                competenza: "Comuni di: Mistretta, Castel di Lucio, Motta d'Affermo, Pettineo, Reitano, Santo Stefano di Camastra, Tusa",
-                comuniCompetenza: ["Mistretta", "Castel di Lucio", "Motta d'Affermo", "Pettineo", "Reitano", "Santo Stefano di Camastra", "Tusa"]
-            },
-            // --- Prefettura ---
-            { 
-                nome: "Prefettura - Ufficio Territoriale del Governo di Messina", 
-                categoria: "Prefettura", 
-                icona: "fa-landmark",
-                colore: "#6f42c1",
-                lat: 38.1938, lng: 15.5540, 
-                indirizzo: "Piazza Unità d'Italia - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            // --- Polizia di Stato ---
-            { 
-                nome: "Questura di Messina", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.1900, lng: 15.5500, 
-                indirizzo: "Via Placida, 2 - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            { 
-                nome: "Commissariato di P.S. Messina Nord", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.2200, lng: 15.5500, 
-                indirizzo: "Via Epifanio Abate - Messina",
-                competenza: "Zona Nord di Messina",
-                comuniCompetenza: [] 
-            },
-            { 
-                nome: "Commissariato di P.S. Messina Sud", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.1600, lng: 15.5500, 
-                indirizzo: "Strada Statale 114 (Contesse) - Messina",
-                competenza: "Zona Sud di Messina",
-                comuniCompetenza: [] 
-            },
-            { 
-                nome: "Commissariato di P.S. Barcellona P.G.", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.1500, lng: 15.2100, 
-                indirizzo: "Via de Luca, 22 - Barcellona P.G.",
-                competenza: "Barcellona P.G. e comuni limitrofi",
-                comuniCompetenza: ["Barcellona Pozzo di Gotto", "Basicò", "Castroreale", "Falcone", "Fondachelli-Fantina", "Furnari", "Mazzarrà Sant'Andrea", "Merì", "Montalbano Elicona", "Novara di Sicilia", "Rodì Milici", "Terme Vigliatore", "Tripi"]
-            },
-            { 
-                nome: "Commissariato di P.S. Capo d'Orlando", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.1400, lng: 14.7400, 
-                indirizzo: "Via ... - Capo d'Orlando",
-                competenza: "Capo d'Orlando e comuni limitrofi",
-                comuniCompetenza: ["Capo d'Orlando", "Capri Leone", "Frazzanò", "Galati Mamertino", "Longi", "Militello Rosmarino", "Mirto", "San Marco d'Alunzio", "Alcara li Fusi", "Tortorici", "San Salvatore di Fitalia", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova"]
-            },
-            { 
-                nome: "Commissariato di P.S. Taormina", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 37.8500, lng: 15.2800, 
-                indirizzo: "Via ... - Taormina",
-                competenza: "Taormina e comuni limitrofi",
-                comuniCompetenza: ["Taormina", "Castelmola", "Gaggi", "Giardini Naxos", "Graniti", "Letojanni", "Malvagna", "Mojo Alcantara", "Mongiuffi Melia", "Motta Camastra", "Roccafiorita", "Roccella Valdemone", "San Teodoro", "Santa Domenica Vittoria"]
-            },
-            { 
-                nome: "Commissariato di P.S. Milazzo", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.2200, lng: 15.2400, 
-                indirizzo: "Via ... - Milazzo",
-                competenza: "Milazzo e comuni limitrofi",
-                comuniCompetenza: ["Milazzo", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"]
-            },
-            { 
-                nome: "Commissariato di P.S. Sant'Agata di Militello", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.0700, lng: 14.6300, 
-                indirizzo: "Via ... - Sant'Agata di Militello",
-                competenza: "Sant'Agata di Militello e comuni limitrofi",
-                comuniCompetenza: ["Sant'Agata di Militello", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi", "Mistretta", "Castel di Lucio", "Motta d'Affermo", "Pettineo", "Reitano", "Santo Stefano di Camastra", "Tusa"]
-            },
-            { 
-                nome: "Commissariato di P.S. Patti", 
-                categoria: "Polizia di Stato", 
-                icona: "fa-shield-alt",
-                colore: "#fd7e14",
-                lat: 38.1500, lng: 14.9700, 
-                indirizzo: "Via ... - Patti",
-                competenza: "Patti e comuni limitrofi",
-                comuniCompetenza: ["Patti", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"]
-            },
-            // --- Carabinieri ---
-            { 
-                nome: "Comando Provinciale Carabinieri di Messina", 
-                categoria: "Carabinieri", 
-                icona: "fa-star",
-                colore: "#e83e8c",
-                lat: 38.1950, lng: 15.5550, 
-                indirizzo: "Via Monsignor D'Arrigo, 16 - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            { 
-                nome: "Compagnia Carabinieri di Messina Sud", 
-                categoria: "Carabinieri", 
-                icona: "fa-star",
-                colore: "#e83e8c",
-                lat: 38.1600, lng: 15.5500, 
-                indirizzo: "Via ... - Messina",
-                competenza: "Zona Sud di Messina e comuni limitrofi",
-                comuniCompetenza: ["Messina", "Alì", "Alì Terme", "Fiumedinisi", "Itala", "Nizza di Sicilia", "Roccalumera", "Scaletta Zanclea", "Saponara", "Furci Siculo", "Pagliara", "Mandanici"]
-            },
-            // --- Guardia di Finanza ---
-            { 
-                nome: "Comando Provinciale Guardia di Finanza di Messina", 
-                categoria: "Guardia di Finanza", 
-                icona: "fa-coins",
-                colore: "#20c997",
-                lat: 38.1900, lng: 15.5600, 
-                indirizzo: "Via S. Raineri - Molo Egeo - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            { 
-                nome: "Compagnia Guardia di Finanza di Barcellona P.G.", 
-                categoria: "Guardia di Finanza", 
-                icona: "fa-coins",
-                colore: "#20c997",
-                lat: 38.1500, lng: 15.2100, 
-                indirizzo: "Via ... - Barcellona P.G.",
-                competenza: "Barcellona P.G., Capo d'Orlando, Patti, Sant'Agata di Militello",
-                comuniCompetenza: ["Barcellona Pozzo di Gotto", "Capo d'Orlando", "Patti", "Sant'Agata di Militello", "Basicò", "Castroreale", "Falcone", "Fondachelli-Fantina", "Furnari", "Mazzarrà Sant'Andrea", "Merì", "Montalbano Elicona", "Novara di Sicilia", "Rodì Milici", "Terme Vigliatore", "Tripi", "Capri Leone", "Frazzanò", "Galati Mamertino", "Longi", "Militello Rosmarino", "Mirto", "San Marco d'Alunzio", "Alcara li Fusi", "Tortorici", "San Salvatore di Fitalia", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"]
-            },
-            { 
-                nome: "Compagnia Guardia di Finanza di Milazzo", 
-                categoria: "Guardia di Finanza", 
-                icona: "fa-coins",
-                colore: "#20c997",
-                lat: 38.2200, lng: 15.2400, 
-                indirizzo: "Via ... - Milazzo",
-                competenza: "Milazzo, Lipari e comuni limitrofi",
-                comuniCompetenza: ["Milazzo", "Lipari", "Leni", "Malfa", "Santa Marina Salina", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"]
-            },
-            // --- Vigili del Fuoco ---
-            { 
-                nome: "Comando Provinciale Vigili del Fuoco di Messina", 
-                categoria: "Vigili del Fuoco", 
-                icona: "fa-fire-extinguisher",
-                colore: "#dc3545",
-                lat: 38.1800, lng: 15.5400, 
-                indirizzo: "Via Salandra IS. 39 - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            { 
-                nome: "Distaccamento Vigili del Fuoco di Lipari", 
-                categoria: "Vigili del Fuoco", 
-                icona: "fa-fire-extinguisher",
-                colore: "#dc3545",
-                lat: 38.4667, lng: 14.9500, 
-                indirizzo: "Via ... - Lipari",
-                competenza: "Isole Eolie",
-                comuniCompetenza: ["Lipari", "Leni", "Malfa", "Santa Marina Salina"]
-            },
-            { 
-                nome: "Distaccamento Vigili del Fuoco di Milazzo", 
-                categoria: "Vigili del Fuoco", 
-                icona: "fa-fire-extinguisher",
-                colore: "#dc3545",
-                lat: 38.2200, lng: 15.2400, 
-                indirizzo: "Via ... - Milazzo",
-                competenza: "Milazzo e comuni limitrofi",
-                comuniCompetenza: ["Milazzo", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"]
-            },
-            { 
-                nome: "Distaccamento Vigili del Fuoco di Patti", 
-                categoria: "Vigili del Fuoco", 
-                icona: "fa-fire-extinguisher",
-                colore: "#dc3545",
-                lat: 38.1500, lng: 14.9700, 
-                indirizzo: "Via ... - Patti",
-                competenza: "Patti e comuni limitrofi",
-                comuniCompetenza: ["Patti", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"]
-            },
-            { 
-                nome: "Distaccamento Vigili del Fuoco di Sant'Agata di Militello", 
-                categoria: "Vigili del Fuoco", 
-                icona: "fa-fire-extinguisher",
-                colore: "#dc3545",
-                lat: 38.0700, lng: 14.6300, 
-                indirizzo: "Via ... - Sant'Agata di Militello",
-                competenza: "Sant'Agata di Militello e comuni limitrofi",
-                comuniCompetenza: ["Sant'Agata di Militello", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi", "Mistretta", "Castel di Lucio", "Motta d'Affermo", "Pettineo", "Reitano", "Santo Stefano di Camastra", "Tusa"]
-            },
-            { 
-                nome: "Distaccamento Vigili del Fuoco di Taormina", 
-                categoria: "Vigili del Fuoco", 
-                icona: "fa-fire-extinguisher",
-                colore: "#dc3545",
-                lat: 37.8500, lng: 15.2800, 
-                indirizzo: "Via ... - Taormina",
-                competenza: "Taormina e comuni limitrofi",
-                comuniCompetenza: ["Taormina", "Castelmola", "Gaggi", "Giardini Naxos", "Graniti", "Letojanni", "Malvagna", "Mojo Alcantara", "Mongiuffi Melia", "Motta Camastra", "Roccafiorita", "Roccella Valdemone", "San Teodoro", "Santa Domenica Vittoria"]
-            },
-            // --- Città Metropolitana ---
-            { 
-                nome: "Città Metropolitana di Messina - Palazzo dei Leoni", 
-                categoria: "Città Metropolitana", 
-                icona: "fa-city",
-                colore: "#6c757d",
-                lat: 38.1938, lng: 15.5540, 
-                indirizzo: "Palazzo dei Leoni, Corso Cavour - Messina",
-                competenza: "Intera provincia di Messina (108 comuni)",
-                comuniCompetenza: []
-            }
+            { nome: "INPS - Sede Provinciale di Messina", categoria: "INPS", icona: "fa-id-card", colore: "#007bff", lat: 38.1930, lng: 15.5545, indirizzo: "Via G. Garibaldi, 245 - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "INPS - Agenzia di Milazzo", categoria: "INPS", icona: "fa-id-card", colore: "#007bff", lat: 38.2210, lng: 15.2410, indirizzo: "Via G. Medici - Milazzo", competenza: "Milazzo, Barcellona P.G., Condrò, Gualtieri Sicaminò, Merì, Monforte San Giorgio, Pace del Mela, Roccavaldina, San Filippo del Mela, San Pier Niceto, Santa Lucia del Mela, Spadafora, Torregrotta, Valdina, Venetico", comuniCompetenza: ["Milazzo", "Barcellona Pozzo di Gotto", "Condrò", "Gualtieri Sicaminò", "Merì", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"] },
+            { nome: "Agenzia delle Entrate - Ufficio Territoriale di Messina", categoria: "Agenzia Entrate", icona: "fa-file-invoice-dollar", colore: "#28a745", lat: 38.1920, lng: 15.5530, indirizzo: "Via Santa Cecilia, 45/C - Messina", competenza: "Comuni di: Alì, Alì Terme, Antillo, Casalvecchio Siculo, Fiumedinisi, Forza d'Agrò, Furci Siculo, Itala, Limina, Mandanici, Messina, Nizza di Sicilia, Pagliara, Roccalumera, Sant'Alessio Siculo, Santa Teresa di Riva, Scaletta Zanclea, Saponara, Savoca, Taormina (parziale)", comuniCompetenza: ["Alì", "Alì Terme", "Antillo", "Casalvecchio Siculo", "Fiumedinisi", "Forza d'Agrò", "Furci Siculo", "Itala", "Limina", "Mandanici", "Messina", "Nizza di Sicilia", "Pagliara", "Roccalumera", "Sant'Alessio Siculo", "Santa Teresa di Riva", "Scaletta Zanclea", "Saponara", "Savoca"] },
+            { nome: "Agenzia delle Entrate - Ufficio Territoriale di Barcellona P.G.", categoria: "Agenzia Entrate", icona: "fa-file-invoice-dollar", colore: "#28a745", lat: 38.1510, lng: 15.2170, indirizzo: "Contrada Coccomelli SNC - Barcellona P.G.", competenza: "Comuni di: Barcellona P.G., Basicò, Castroreale, Falcone, Fondachelli-Fantina, Furnari, Mazzarrà Sant'Andrea, Merì, Montalbano Elicona, Novara di Sicilia, Rodì Milici, Terme Vigliatore, Tripi", comuniCompetenza: ["Barcellona Pozzo di Gotto", "Basicò", "Castroreale", "Falcone", "Fondachelli-Fantina", "Furnari", "Mazzarrà Sant'Andrea", "Merì", "Montalbano Elicona", "Novara di Sicilia", "Rodì Milici", "Terme Vigliatore", "Tripi", "Tripi - Abakainon"] },
+            { nome: "Agenzia delle Entrate - Ufficio Territoriale di Milazzo", categoria: "Agenzia Entrate", icona: "fa-file-invoice-dollar", colore: "#28a745", lat: 38.2200, lng: 15.2400, indirizzo: "Vico Zirilli - Milazzo", competenza: "Comuni di: Milazzo, Condrò, Gualtieri Sicaminò, Monforte San Giorgio, Pace del Mela, Roccavaldina, San Filippo del Mela, San Pier Niceto, Santa Lucia del Mela, Spadafora, Torregrotta, Valdina, Venetico, Lipari, Leni, Malfa, Santa Marina Salina", comuniCompetenza: ["Milazzo", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico", "Lipari", "Leni", "Malfa", "Santa Marina Salina"] },
+            { nome: "Agenzia delle Entrate - Ufficio Territoriale di Patti", categoria: "Agenzia Entrate", icona: "fa-file-invoice-dollar", colore: "#28a745", lat: 38.1500, lng: 14.9700, indirizzo: "Via ... - Patti", competenza: "Comuni di: Patti, Brolo, Ficarra, Floresta, Gioiosa Marea, Librizzi, Montagnareale, Oliveri, Piraino, Raccuja, San Piero Patti, Sant'Angelo di Brolo, Sinagra, Ucria", comuniCompetenza: ["Patti", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"] },
+            { nome: "Agenzia delle Entrate - Ufficio Territoriale di Sant'Agata di Militello", categoria: "Agenzia Entrate", icona: "fa-file-invoice-dollar", colore: "#28a745", lat: 38.0700, lng: 14.6300, indirizzo: "Via ... - Sant'Agata di Militello", competenza: "Comuni di: Sant'Agata di Militello, Capo d'Orlando, Capri Leone, Frazzanò, Galati Mamertino, Longi, Militello Rosmarino, Mirto, San Marco d'Alunzio, Alcara li Fusi, Tortorici, San Salvatore di Fitalia, Acquedolci, San Fratello, Caronia, Naso, Castell'Umberto, Torrenova, Capizzi", comuniCompetenza: ["Sant'Agata di Militello", "Capo d'Orlando", "Capri Leone", "Frazzanò", "Galati Mamertino", "Longi", "Militello Rosmarino", "Mirto", "San Marco d'Alunzio", "Alcara li Fusi", "Tortorici", "San Salvatore di Fitalia", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi"] },
+            { nome: "Agenzia delle Entrate - Ufficio Territoriale di Taormina", categoria: "Agenzia Entrate", icona: "fa-file-invoice-dollar", colore: "#28a745", lat: 37.8500, lng: 15.2800, indirizzo: "Via ... - Taormina", competenza: "Comuni di: Taormina, Castelmola, Gaggi, Giardini Naxos, Graniti, Letojanni, Malvagna, Mojo Alcantara, Mongiuffi Melia, Motta Camastra, Roccafiorita, Roccella Valdemone, San Teodoro, Santa Domenica Vittoria", comuniCompetenza: ["Taormina", "Castelmola", "Gaggi", "Giardini Naxos", "Graniti", "Letojanni", "Malvagna", "Mojo Alcantara", "Moio Alcantara", "Mongiuffi Melia", "Motta Camastra", "Roccafiorita", "Roccella Valdemone", "San Teodoro", "Santa Domenica Vittoria"] },
+            { nome: "Agenzia delle Entrate - Ufficio Territoriale di Mistretta", categoria: "Agenzia Entrate", icona: "fa-file-invoice-dollar", colore: "#28a745", lat: 37.9300, lng: 14.3600, indirizzo: "Via ... - Mistretta", competenza: "Comuni di: Mistretta, Castel di Lucio, Motta d'Affermo, Pettineo, Reitano, Santo Stefano di Camastra, Tusa", comuniCompetenza: ["Mistretta", "Castel di Lucio", "Motta d'Affermo", "Pettineo", "Reitano", "Santo Stefano di Camastra", "Tusa"] },
+            { nome: "Prefettura - Ufficio Territoriale del Governo di Messina", categoria: "Prefettura", icona: "fa-landmark", colore: "#6f42c1", lat: 38.1938, lng: 15.5540, indirizzo: "Piazza Unità d'Italia - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Questura di Messina", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.1900, lng: 15.5500, indirizzo: "Via Placida, 2 - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Commissariato di P.S. Messina Nord", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.2200, lng: 15.5500, indirizzo: "Via Epifanio Abate - Messina", competenza: "Zona Nord di Messina", comuniCompetenza: [] },
+            { nome: "Commissariato di P.S. Messina Sud", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.1600, lng: 15.5500, indirizzo: "Strada Statale 114 (Contesse) - Messina", competenza: "Zona Sud di Messina", comuniCompetenza: [] },
+            { nome: "Commissariato di P.S. Barcellona P.G.", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.1500, lng: 15.2100, indirizzo: "Via de Luca, 22 - Barcellona P.G.", competenza: "Barcellona P.G. e comuni limitrofi", comuniCompetenza: ["Barcellona Pozzo di Gotto", "Basicò", "Castroreale", "Falcone", "Fondachelli-Fantina", "Furnari", "Mazzarrà Sant'Andrea", "Merì", "Montalbano Elicona", "Novara di Sicilia", "Rodì Milici", "Terme Vigliatore", "Tripi", "Tripi - Abakainon"] },
+            { nome: "Commissariato di P.S. Capo d'Orlando", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.1400, lng: 14.7400, indirizzo: "Via ... - Capo d'Orlando", competenza: "Capo d'Orlando e comuni limitrofi", comuniCompetenza: ["Capo d'Orlando", "Capri Leone", "Frazzanò", "Galati Mamertino", "Longi", "Militello Rosmarino", "Mirto", "San Marco d'Alunzio", "Alcara li Fusi", "Tortorici", "San Salvatore di Fitalia", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova"] },
+            { nome: "Commissariato di P.S. Taormina", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 37.8500, lng: 15.2800, indirizzo: "Via ... - Taormina", competenza: "Taormina e comuni limitrofi", comuniCompetenza: ["Taormina", "Castelmola", "Gaggi", "Giardini Naxos", "Graniti", "Letojanni", "Malvagna", "Mojo Alcantara", "Moio Alcantara", "Mongiuffi Melia", "Motta Camastra", "Roccafiorita", "Roccella Valdemone", "San Teodoro", "Santa Domenica Vittoria"] },
+            { nome: "Commissariato di P.S. Milazzo", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.2200, lng: 15.2400, indirizzo: "Via ... - Milazzo", competenza: "Milazzo e comuni limitrofi", comuniCompetenza: ["Milazzo", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"] },
+            { nome: "Commissariato di P.S. Sant'Agata di Militello", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.0700, lng: 14.6300, indirizzo: "Via ... - Sant'Agata di Militello", competenza: "Sant'Agata di Militello e comuni limitrofi", comuniCompetenza: ["Sant'Agata di Militello", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi", "Mistretta", "Castel di Lucio", "Motta d'Affermo", "Pettineo", "Reitano", "Santo Stefano di Camastra", "Tusa"] },
+            { nome: "Commissariato di P.S. Patti", categoria: "Polizia di Stato", icona: "fa-shield-alt", colore: "#fd7e14", lat: 38.1500, lng: 14.9700, indirizzo: "Via ... - Patti", competenza: "Patti e comuni limitrofi", comuniCompetenza: ["Patti", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"] },
+            { nome: "Comando Provinciale Carabinieri di Messina", categoria: "Carabinieri", icona: "fa-star", colore: "#e83e8c", lat: 38.1950, lng: 15.5550, indirizzo: "Via Monsignor D'Arrigo, 16 - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Compagnia Carabinieri di Messina Sud", categoria: "Carabinieri", icona: "fa-star", colore: "#e83e8c", lat: 38.1600, lng: 15.5500, indirizzo: "Via ... - Messina", competenza: "Zona Sud di Messina e comuni limitrofi", comuniCompetenza: ["Messina", "Alì", "Alì Terme", "Fiumedinisi", "Itala", "Nizza di Sicilia", "Roccalumera", "Scaletta Zanclea", "Saponara", "Furci Siculo", "Pagliara", "Mandanici"] },
+            { nome: "Comando Provinciale Guardia di Finanza di Messina", categoria: "Guardia di Finanza", icona: "fa-coins", colore: "#20c997", lat: 38.1900, lng: 15.5600, indirizzo: "Via S. Raineri - Molo Egeo - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Compagnia Guardia di Finanza di Barcellona P.G.", categoria: "Guardia di Finanza", icona: "fa-coins", colore: "#20c997", lat: 38.1500, lng: 15.2100, indirizzo: "Via ... - Barcellona P.G.", competenza: "Barcellona P.G., Capo d'Orlando, Patti, Sant'Agata di Militello", comuniCompetenza: ["Barcellona Pozzo di Gotto", "Capo d'Orlando", "Patti", "Sant'Agata di Militello", "Basicò", "Castroreale", "Falcone", "Fondachelli-Fantina", "Furnari", "Mazzarrà Sant'Andrea", "Merì", "Montalbano Elicona", "Novara di Sicilia", "Rodì Milici", "Terme Vigliatore", "Tripi", "Tripi - Abakainon", "Capri Leone", "Frazzanò", "Galati Mamertino", "Longi", "Militello Rosmarino", "Mirto", "San Marco d'Alunzio", "Alcara li Fusi", "Tortorici", "San Salvatore di Fitalia", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"] },
+            { nome: "Compagnia Guardia di Finanza di Milazzo", categoria: "Guardia di Finanza", icona: "fa-coins", colore: "#20c997", lat: 38.2200, lng: 15.2400, indirizzo: "Via ... - Milazzo", competenza: "Milazzo, Lipari e comuni limitrofi", comuniCompetenza: ["Milazzo", "Lipari", "Leni", "Malfa", "Santa Marina Salina", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"] },
+            { nome: "Comando Provinciale Vigili del Fuoco di Messina", categoria: "Vigili del Fuoco", icona: "fa-fire-extinguisher", colore: "#dc3545", lat: 38.1800, lng: 15.5400, indirizzo: "Via Salandra IS. 39 - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Distaccamento Vigili del Fuoco di Lipari", categoria: "Vigili del Fuoco", icona: "fa-fire-extinguisher", colore: "#dc3545", lat: 38.4667, lng: 14.9500, indirizzo: "Via ... - Lipari", competenza: "Isole Eolie", comuniCompetenza: ["Lipari", "Leni", "Malfa", "Santa Marina Salina"] },
+            { nome: "Distaccamento Vigili del Fuoco di Milazzo", categoria: "Vigili del Fuoco", icona: "fa-fire-extinguisher", colore: "#dc3545", lat: 38.2200, lng: 15.2400, indirizzo: "Via ... - Milazzo", competenza: "Milazzo e comuni limitrofi", comuniCompetenza: ["Milazzo", "Condrò", "Gualtieri Sicaminò", "Monforte San Giorgio", "Pace del Mela", "Roccavaldina", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Spadafora", "Torregrotta", "Valdina", "Venetico"] },
+            { nome: "Distaccamento Vigili del Fuoco di Patti", categoria: "Vigili del Fuoco", icona: "fa-fire-extinguisher", colore: "#dc3545", lat: 38.1500, lng: 14.9700, indirizzo: "Via ... - Patti", competenza: "Patti e comuni limitrofi", comuniCompetenza: ["Patti", "Brolo", "Ficarra", "Floresta", "Gioiosa Marea", "Librizzi", "Montagnareale", "Oliveri", "Piraino", "Raccuja", "San Piero Patti", "Sant'Angelo di Brolo", "Sinagra", "Ucria"] },
+            { nome: "Distaccamento Vigili del Fuoco di Sant'Agata di Militello", categoria: "Vigili del Fuoco", icona: "fa-fire-extinguisher", colore: "#dc3545", lat: 38.0700, lng: 14.6300, indirizzo: "Via ... - Sant'Agata di Militello", competenza: "Sant'Agata di Militello e comuni limitrofi", comuniCompetenza: ["Sant'Agata di Militello", "Acquedolci", "San Fratello", "Caronia", "Naso", "Castell'Umberto", "Torrenova", "Capizzi", "Mistretta", "Castel di Lucio", "Motta d'Affermo", "Pettineo", "Reitano", "Santo Stefano di Camastra", "Tusa"] },
+            { nome: "Distaccamento Vigili del Fuoco di Taormina", categoria: "Vigili del Fuoco", icona: "fa-fire-extinguisher", colore: "#dc3545", lat: 37.8500, lng: 15.2800, indirizzo: "Via ... - Taormina", competenza: "Taormina e comuni limitrofi", comuniCompetenza: ["Taormina", "Castelmola", "Gaggi", "Giardini Naxos", "Graniti", "Letojanni", "Malvagna", "Mojo Alcantara", "Moio Alcantara", "Mongiuffi Melia", "Motta Camastra", "Roccafiorita", "Roccella Valdemone", "San Teodoro", "Santa Domenica Vittoria"] },
+            { nome: "Città Metropolitana di Messina - Palazzo dei Leoni", categoria: "Città Metropolitana", icona: "fa-city", colore: "#6c757d", lat: 38.1938, lng: 15.5540, indirizzo: "Palazzo dei Leoni, Corso Cavour - Messina", competenza: "Intera provincia di Messina (108 comuni)", comuniCompetenza: [] }
         ];
 
         // =============================================================
-        // 6. DISTRETTI LEGALI (Tribunali e Procure)
+        // 7. DISTRETTI LEGALI
         // =============================================================
         const distrettiLegali = [
-            // --- Tribunale di Messina ---
-            {
-                nome: "Tribunale di Messina",
-                categoria: "Tribunale",
-                icona: "fa-gavel",
-                colore: "#8e44ad",
-                lat: 38.1920, lng: 15.5550,
-                indirizzo: "Piazza Maurolico - Messina",
-                competenza: "Circondario di Messina",
-                comuniCompetenza: ["Alì", "Alì Terme", "Antillo", "Casalvecchio Siculo", "Castelmola", "Fiumedinisi", "Forza d'Agrò", "Francavilla di Sicilia", "Furci Siculo", "Gaggi", "Gallodoro", "Giardini Naxos", "Graniti", "Itala", "Letojanni", "Limina", "Malvagna", "Mandanici", "Messina", "Mojo Alcantara", "Mongiuffi Melia", "Motta Camastra", "Nizza di Sicilia", "Pagliara", "Roccafiorita", "Roccalumera", "Roccavaldina", "Roccella Valdemone", "Rometta", "Saponara", "Santa Domenica Vittoria", "Santa Teresa di Riva", "Sant'Alessio Siculo", "Savoca", "Scaletta Zanclea", "Spadafora", "Taormina", "Torregrotta", "Valdina", "Venetico", "Villafranca Tirrena"]
-            },
-            {
-                nome: "Procura della Repubblica di Messina",
-                categoria: "Procura",
-                icona: "fa-balance-scale",
-                colore: "#9b59b6",
-                lat: 38.1910, lng: 15.5540,
-                indirizzo: "Piazza Maurolico - Messina",
-                competenza: "Circondario di Messina",
-                comuniCompetenza: [] // Stessa competenza del Tribunale
-            },
-            // --- Tribunale di Barcellona Pozzo di Gotto ---
-            {
-                nome: "Tribunale di Barcellona Pozzo di Gotto",
-                categoria: "Tribunale",
-                icona: "fa-gavel",
-                colore: "#8e44ad",
-                lat: 38.1500, lng: 15.2130,
-                indirizzo: "Via ... - Barcellona P.G.",
-                competenza: "Circondario di Barcellona P.G.",
-                comuniCompetenza: ["Barcellona Pozzo di Gotto", "Basicò", "Castroreale", "Condrò", "Fondachelli-Fantina", "Furnari", "Gualtieri Sicaminò", "Leni", "Lipari", "Malfa", "Merì", "Mazzarrà Sant'Andrea", "Milazzo", "Monforte San Giorgio", "Montalbano Elicona", "Novara di Sicilia", "Pace del Mela", "Rodì Milici", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Santa Marina Salina", "Terme Vigliatore", "Tripi"]
-            },
-            {
-                nome: "Procura della Repubblica di Barcellona P.G.",
-                categoria: "Procura",
-                icona: "fa-balance-scale",
-                colore: "#9b59b6",
-                lat: 38.1490, lng: 15.2120,
-                indirizzo: "Via ... - Barcellona P.G.",
-                competenza: "Circondario di Barcellona P.G.",
-                comuniCompetenza: []
-            },
-            // --- Tribunale di Patti ---
-            {
-                nome: "Tribunale di Patti",
-                categoria: "Tribunale",
-                icona: "fa-gavel",
-                colore: "#8e44ad",
-                lat: 38.1440, lng: 14.9650,
-                indirizzo: "Via Molino Croce 1 - Patti",
-                competenza: "Circondario di Patti",
-                comuniCompetenza: ["Acquedolci", "Alcara li Fusi", "Brolo", "Capo d'Orlando", "Caronia", "Capri Leone", "Castel di Lucio", "Castell'Umberto", "Falcone", "Ficarra", "Floresta", "Frazzanò", "Galati Mamertino", "Gioiosa Marea", "Librizzi", "Longi", "Mistretta", "Montagnareale", "Motta d'Affermo", "Militello Rosmarino", "Mirto", "Naso", "Oliveri", "Patti", "Pettineo", "Piraino", "Raccuja", "Reitano", "San Fratello", "San Marco d'Alunzio", "San Piero Patti", "San Salvatore di Fitalia", "Sant'Agata di Militello", "Sant'Angelo di Brolo", "Santo Stefano di Camastra", "Sinagra", "Torrenova", "Tortorici", "Tusa", "Ucria"]
-            },
-            {
-                nome: "Procura della Repubblica di Patti",
-                categoria: "Procura",
-                icona: "fa-balance-scale",
-                colore: "#9b59b6",
-                lat: 38.1430, lng: 14.9640,
-                indirizzo: "Via Molino Croce 1 - Patti",
-                competenza: "Circondario di Patti",
-                comuniCompetenza: []
-            },
-            // --- Corte d'Appello e Procura Generale ---
-            {
-                nome: "Corte d'Appello di Messina",
-                categoria: "Corte d'Appello",
-                icona: "fa-university",
-                colore: "#e67e22",
-                lat: 38.1935, lng: 15.5560,
-                indirizzo: "Via Tommaso Cannizzaro - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: [] // Tutta la provincia
-            },
-            {
-                nome: "Procura Generale presso la Corte d'Appello di Messina",
-                categoria: "Procura Generale",
-                icona: "fa-university",
-                colore: "#d35400",
-                lat: 38.1930, lng: 15.5555,
-                indirizzo: "Via Tommaso Cannizzaro - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            // --- Tribunale per i Minorenni ---
-            {
-                nome: "Tribunale per i Minorenni di Messina",
-                categoria: "Tribunale Minorenni",
-                icona: "fa-child",
-                colore: "#e74c3c",
-                lat: 38.1900, lng: 15.5520,
-                indirizzo: "Via ... - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            },
-            {
-                nome: "Procura della Repubblica presso il Tribunale per i Minorenni di Messina",
-                categoria: "Procura Minorenni",
-                icona: "fa-child",
-                colore: "#c0392b",
-                lat: 38.1895, lng: 15.5515,
-                indirizzo: "Via ... - Messina",
-                competenza: "Intera provincia di Messina",
-                comuniCompetenza: []
-            }
+            { nome: "Tribunale di Messina", categoria: "Tribunale", icona: "fa-gavel", colore: "#8e44ad", lat: 38.1920, lng: 15.5550, indirizzo: "Piazza Maurolico - Messina", competenza: "Circondario di Messina", comuniCompetenza: ["Alì", "Alì Terme", "Antillo", "Casalvecchio Siculo", "Castelmola", "Fiumedinisi", "Forza d'Agrò", "Francavilla di Sicilia", "Furci Siculo", "Gaggi", "Gallodoro", "Giardini Naxos", "Graniti", "Itala", "Letojanni", "Limina", "Malvagna", "Mandanici", "Messina", "Mojo Alcantara", "Moio Alcantara", "Mongiuffi Melia", "Motta Camastra", "Nizza di Sicilia", "Pagliara", "Roccafiorita", "Roccalumera", "Roccavaldina", "Roccella Valdemone", "Rometta", "Saponara", "Santa Domenica Vittoria", "Santa Teresa di Riva", "Sant'Alessio Siculo", "Savoca", "Scaletta Zanclea", "Spadafora", "Taormina", "Torregrotta", "Valdina", "Venetico", "Villafranca Tirrena"] },
+            { nome: "Procura della Repubblica di Messina", categoria: "Procura", icona: "fa-balance-scale", colore: "#9b59b6", lat: 38.1910, lng: 15.5540, indirizzo: "Piazza Maurolico - Messina", competenza: "Circondario di Messina", comuniCompetenza: [] },
+            { nome: "Tribunale di Barcellona Pozzo di Gotto", categoria: "Tribunale", icona: "fa-gavel", colore: "#8e44ad", lat: 38.1500, lng: 15.2130, indirizzo: "Via ... - Barcellona P.G.", competenza: "Circondario di Barcellona P.G.", comuniCompetenza: ["Barcellona Pozzo di Gotto", "Basicò", "Castroreale", "Condrò", "Fondachelli-Fantina", "Furnari", "Gualtieri Sicaminò", "Leni", "Lipari", "Malfa", "Merì", "Mazzarrà Sant'Andrea", "Milazzo", "Monforte San Giorgio", "Montalbano Elicona", "Novara di Sicilia", "Pace del Mela", "Rodì Milici", "San Filippo del Mela", "San Pier Niceto", "Santa Lucia del Mela", "Santa Marina Salina", "Terme Vigliatore", "Tripi", "Tripi - Abakainon"] },
+            { nome: "Procura della Repubblica di Barcellona P.G.", categoria: "Procura", icona: "fa-balance-scale", colore: "#9b59b6", lat: 38.1490, lng: 15.2120, indirizzo: "Via ... - Barcellona P.G.", competenza: "Circondario di Barcellona P.G.", comuniCompetenza: [] },
+            { nome: "Tribunale di Patti", categoria: "Tribunale", icona: "fa-gavel", colore: "#8e44ad", lat: 38.1440, lng: 14.9650, indirizzo: "Via Molino Croce 1 - Patti", competenza: "Circondario di Patti", comuniCompetenza: ["Acquedolci", "Alcara li Fusi", "Brolo", "Capo d'Orlando", "Caronia", "Capri Leone", "Castel di Lucio", "Castell'Umberto", "Falcone", "Ficarra", "Floresta", "Frazzanò", "Galati Mamertino", "Gioiosa Marea", "Librizzi", "Longi", "Mistretta", "Montagnareale", "Motta d'Affermo", "Militello Rosmarino", "Mirto", "Naso", "Oliveri", "Patti", "Pettineo", "Piraino", "Raccuja", "Reitano", "San Fratello", "San Marco d'Alunzio", "San Piero Patti", "San Salvatore di Fitalia", "Sant'Agata di Militello", "Sant'Angelo di Brolo", "Santo Stefano di Camastra", "Sinagra", "Torrenova", "Tortorici", "Tusa", "Ucria"] },
+            { nome: "Procura della Repubblica di Patti", categoria: "Procura", icona: "fa-balance-scale", colore: "#9b59b6", lat: 38.1430, lng: 14.9640, indirizzo: "Via Molino Croce 1 - Patti", competenza: "Circondario di Patti", comuniCompetenza: [] },
+            { nome: "Corte d'Appello di Messina", categoria: "Corte d'Appello", icona: "fa-university", colore: "#e67e22", lat: 38.1935, lng: 15.5560, indirizzo: "Via Tommaso Cannizzaro - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Procura Generale presso la Corte d'Appello di Messina", categoria: "Procura Generale", icona: "fa-university", colore: "#d35400", lat: 38.1930, lng: 15.5555, indirizzo: "Via Tommaso Cannizzaro - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Tribunale per i Minorenni di Messina", categoria: "Tribunale Minorenni", icona: "fa-child", colore: "#e74c3c", lat: 38.1900, lng: 15.5520, indirizzo: "Via ... - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] },
+            { nome: "Procura della Repubblica presso il Tribunale per i Minorenni di Messina", categoria: "Procura Minorenni", icona: "fa-child", colore: "#c0392b", lat: 38.1895, lng: 15.5515, indirizzo: "Via ... - Messina", competenza: "Intera provincia di Messina", comuniCompetenza: [] }
         ];
 
         // =============================================================
-        // 7. STATO GLOBALE E FUNZIONI DI STILE
+        // 8. STATO GLOBALE E FUNZIONI DI STILE
         // =============================================================
         let confiniLayer = null;
         const confiniPerComune = {};
@@ -773,7 +413,6 @@
 
         function evidenziaComuniDiCompetenza(comuni) {
             if (!comuni || comuni.length === 0) {
-                // Se la competenza è vuota, significa "tutta la provincia": evidenzia tutti i comuni
                 Object.values(confiniPerComune).forEach(layer => {
                     const nomeComune = layer.feature.properties.name;
                     const colore = coloriDistretti[comuniPerDistretto[nomeComune]] || "#cccccc";
@@ -781,7 +420,6 @@
                     layer.bringToFront();
                 });
             } else {
-                // Altrimenti, evidenzia solo i comuni specificati e attenua gli altri
                 Object.entries(confiniPerComune).forEach(([nomeComune, layer]) => {
                     const colore = coloriDistretti[comuniPerDistretto[nomeComune]] || "#cccccc";
                     if (comuni.includes(nomeComune)) {
@@ -806,14 +444,12 @@
 
             if (!confiniLayer) return;
 
-            // 1. Gestione visibilità del layer dei confini
             if (comuniAttivo || sanitarioAttivo || funzioniAttivo || legaleAttivo) {
                 if (!map.hasLayer(confiniLayer)) map.addLayer(confiniLayer);
             } else {
                 if (map.hasLayer(confiniLayer)) map.removeLayer(confiniLayer);
             }
 
-            // 2. Gestione stile dei confini
             if (!sanitarioAttivo) {
                 applicaStileNeutroATutti();
             } else {
@@ -826,7 +462,7 @@
         }
 
         // =============================================================
-        // 8. LAYER DEI COMUNI (icone, popup, tooltip)
+        // 9. LAYER DEI COMUNI
         // =============================================================
         const comuniLayer = L.layerGroup();
         const comuniGeoJSON_URL = 'https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/limits_P_83_municipalities.geojson';
@@ -858,6 +494,9 @@
                             const distretto = comuniPerDistretto[nomeComune] || "N/D";
                             const nota = noteComuni[nomeComune] || 'Comune della provincia di Messina.';
                             const popFormattata = popolazione.toLocaleString('it-IT');
+                            
+                            // Recupera i dati UIL dal file esterno
+                            const numUIL = DATI_UIL.comuni[nomeComune];
 
                             let html = `<b>${nomeComune}</b><br>
                                         <span style="font-size:12px; color:#666;">👥 ${popFormattata} abitanti</span>`;
@@ -866,6 +505,10 @@
                                 html += `<br><span style="font-size:12px; color:#666;">🏥 Distretto: <b>${distretto}</b></span>`;
                             }
                             html += `<span class="popup-nota">📌 ${nota}</span>`;
+                            
+                            // Aggiunge in fondo la riga degli iscritti UIL
+                            html += generaTestoUIL(numUIL);
+                            
                             return html;
                         });
 
@@ -877,7 +520,7 @@
             .catch(error => console.error('Errore nel caricamento dei comuni:', error));
 
         // =============================================================
-        // 9. LAYER DEI DISTRETTI ASP
+        // 10. LAYER DEI DISTRETTI ASP
         // =============================================================
         const distrettiLayer = L.layerGroup();
         for (const [nomeDistretto, coord] of Object.entries(centriDistretti)) {
@@ -889,7 +532,7 @@
                         html: `<div style="background-color:${colore}; width:36px; height:36px; border-radius:50%; border:3px solid white; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; box-shadow:0 0 8px rgba(0,0,0,0.6);"><i class="fas fa-hospital"></i></div>`,
                         iconSize: [36, 36], iconAnchor: [18, 18]
                     })
-                }).bindPopup(`<b>Distretto di ${nomeDistretto}</b><br>ASP 5 Messina`)
+                }).bindPopup(`<b>Distretto di ${nomeDistretto}</b><br>ASP 5 Messina${generaTestoUIL(DATI_UIL.distrettiAsp[nomeDistretto])}`)
             );
             distrettiLayer.addLayer(
                 L.marker(coord, {
@@ -904,7 +547,7 @@
         }
 
         // =============================================================
-        // 10. LAYER DELLE STRUTTURE ASP
+        // 11. LAYER DELLE STRUTTURE ASP
         // =============================================================
         const struttureLayer = L.markerClusterGroup({
             maxClusterRadius: 50,
@@ -928,12 +571,13 @@
                     <b>${struttura.nome}</b><br>
                     <span style="font-size:12px; color:#666;">${struttura.tipo}</span><br>
                     <span style="font-size:12px; color:#666;">🏥 Distretto: <b>${struttura.distretto}</b></span>
+                    ${generaTestoUIL(DATI_UIL.struttureAsp[struttura.nome])}
                 `)
             );
         });
 
         // =============================================================
-        // 11. LAYER DEGLI OSPEDALI
+        // 12. LAYER DEGLI OSPEDALI
         // =============================================================
         const ospedali = [
             { nome: "AOU Policlinico G. Martino", lat: 38.1643, lng: 15.5364, indirizzo: "Via Consolare Valeria, 1 - Messina", note: "DEA di II livello.", distretto: "Messina" },
@@ -969,11 +613,14 @@
                 <span style="font-size:12px; color:#666;">🏥 Distretto: <b>${ospedale.distretto}</b></span>
             `;
             if (ospedale.note) popupContent += `<span class="popup-nota">📌 ${ospedale.note}</span>`;
+            
+            popupContent += generaTestoUIL(DATI_UIL.ospedali[ospedale.nome]);
+
             ospedaliLayer.addLayer(L.marker([ospedale.lat, ospedale.lng], { icon: icona }).bindPopup(popupContent));
         });
 
         // =============================================================
-        // 12. LAYER DELLE FUNZIONI LOCALI
+        // 13. LAYER DELLE FUNZIONI LOCALI
         // =============================================================
         const funzioniLocaliLayer = L.markerClusterGroup({
             maxClusterRadius: 40,
@@ -999,6 +646,7 @@
                 <span style="font-size:12px; color:#666;">${sede.indirizzo}</span><br>
                 <span class="popup-info">🏛️ <b>${sede.categoria}</b></span>
                 <span class="popup-info">📍 Competenza: ${sede.competenza}</span>
+                ${generaTestoUIL(DATI_UIL.funzioniLocali[sede.nome])}
             `;
             marker.bindPopup(popupContent);
 
@@ -1010,7 +658,7 @@
         });
 
         // =============================================================
-        // 13. LAYER DEI DISTRETTI LEGALI
+        // 14. LAYER DEI DISTRETTI LEGALI
         // =============================================================
         const distrettiLegaliLayer = L.markerClusterGroup({
             maxClusterRadius: 40,
@@ -1036,6 +684,7 @@
                 <span style="font-size:12px; color:#666;">${sede.indirizzo}</span><br>
                 <span class="popup-info">🏛️ <b>${sede.categoria}</b></span>
                 <span class="popup-info">📍 Competenza: ${sede.competenza}</span>
+                ${generaTestoUIL(DATI_UIL.distrettiLegali[sede.nome])}
             `;
             marker.bindPopup(popupContent);
 
@@ -1047,7 +696,7 @@
         });
 
         // =============================================================
-        // 14. AGGIUNTA DEI LAYER E CONTROLLO
+        // 15. AGGIUNTA DEI LAYER E CONTROLLO
         // =============================================================
         map.addLayer(comuniLayer);
         map.addLayer(distrettiLayer);
@@ -1069,51 +718,9 @@
         map.on('overlayadd', aggiornaEvidenziazione);
         map.on('overlayremove', aggiornaEvidenziazione);
 
-        // Ripristina lo stile neutro quando si chiude un popup di una sede
         map.on('popupclose', function() {
             aggiornaEvidenziazione();
         });
-
-        // =============================================================
-        // 15. LEGENDA
-        // =============================================================
-        const legenda = L.control({ position: 'bottomleft' });
-        legenda.onAdd = function () {
-            const div = L.DomUtil.create('div', 'legend');
-            let html = '<div class="legend-title">Distretti ASP 5</div>';
-            for (const [nome, colore] of Object.entries(coloriDistretti)) {
-                html += `<div class="legend-item"><span class="legend-swatch" style="background-color:${colore};"></span>${nome}</div>`;
-            }
-            html += '<div class="legend-title" style="margin-top:8px;">Funzioni Locali</div>';
-            const categorieFunzioni = [
-                { nome: "INPS", colore: "#007bff" },
-                { nome: "Agenzia Entrate", colore: "#28a745" },
-                { nome: "Prefettura", colore: "#6f42c1" },
-                { nome: "Polizia di Stato", colore: "#fd7e14" },
-                { nome: "Carabinieri", colore: "#e83e8c" },
-                { nome: "Guardia di Finanza", colore: "#20c997" },
-                { nome: "Vigili del Fuoco", colore: "#dc3545" },
-                { nome: "Città Metropolitana", colore: "#6c757d" }
-            ];
-            categorieFunzioni.forEach(cat => {
-                html += `<div class="legend-item"><span class="legend-swatch" style="background-color:${cat.colore};"></span>${cat.nome}</div>`;
-            });
-            html += '<div class="legend-title" style="margin-top:8px;">Distretti Legali</div>';
-            const categorieGiustizia = [
-                { nome: "Tribunale", colore: "#8e44ad" },
-                { nome: "Procura", colore: "#9b59b6" },
-                { nome: "Corte d'Appello", colore: "#e67e22" },
-                { nome: "Procura Generale", colore: "#d35400" },
-                { nome: "Tribunale Minorenni", colore: "#e74c3c" },
-                { nome: "Procura Minorenni", colore: "#c0392b" }
-            ];
-            categorieGiustizia.forEach(cat => {
-                html += `<div class="legend-item"><span class="legend-swatch" style="background-color:${cat.colore};"></span>${cat.nome}</div>`;
-            });
-            div.innerHTML = html;
-            return div;
-        };
-        legenda.addTo(map);
 
         // =============================================================
         // 16. CHIUSURA AUTOMATICA DEL SERVER
