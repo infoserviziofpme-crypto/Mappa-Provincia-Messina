@@ -48,14 +48,14 @@ const DATI_UIL = {
 
     // --- DISTRETTI ASP (8) ---
     distrettiAsp: {
-        "Messina": "0",
-        "Barcellona Pozzo di Gotto": "0",
-        "Milazzo": "0",
-        "Lipari": "0",
-        "Patti": "0",
-        "Mistretta": "0",
-        "Sant'Agata di Militello": "0",
-        "Taormina": "0"
+        "Messina": "91",
+        "Barcellona Pozzo di Gotto": "21",
+        "Milazzo": "46",
+        "Lipari": "14",
+        "Patti": "131",
+        "Mistretta": "16",
+        "Sant'Agata di Militello": "216",
+        "Taormina": "133"
     },
 
     // --- STRUTTURE ASP (12) ---
