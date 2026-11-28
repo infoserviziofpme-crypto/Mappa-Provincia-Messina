@@ -74,16 +74,18 @@ const DATI_UIL = {
         "Poliambulatorio Lipari": "0"
     },
 
-    // --- OSPEDALI (8) ---
+    // --- OSPEDALI (10 - Aggiunti Milazzo e Patti) ---
     ospedali: {
         "AOU Policlinico G. Martino": "0",
-        "A.O. Papardo": "555",
+        "A.O. Papardo": "0",
         "IRCCS Centro Neurolesi Bonino Pulejo": "0",
         "Ospedale San Vincenzo": "0",
         "Ospedale San Salvatore": "0",
         "Ospedale Cutroni Zodda": "0",
         "P.O. Sant'Agata di Militello": "0",
-        "Ospedale Civile di Lipari": "0"
+        "Ospedale Civile di Lipari": "0",
+        "Ospedale Giuseppe Fogliani (P.O. Milazzo)": "0",
+        "Ospedale Barone Ignazio Romeo (P.O. Patti)": "0"
     },
 
     // --- FUNZIONI LOCALI (INPS, Agenzia Entrate, Prefettura, FF.OO., ecc.) ---
