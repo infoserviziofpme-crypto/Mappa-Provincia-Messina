@@ -34,7 +34,7 @@ const DATI_UIL = {
         "Roccalumera": "0", "Roccavaldina": "0", "Roccella Valdemone": "6",
         "Rodì Milici": "0", "Rometta": "0", "San Filippo del Mela": "0",
         "San Fratello": "0", "San Marco d'Alunzio": "0", "San Pier Niceto": "0",
-        "San Piero Patti": "10000", "San Salvatore di Fitalia": "0", "San Teodoro": "0",
+        "San Piero Patti": "0", "San Salvatore di Fitalia": "0", "San Teodoro": "0",
         "Sant'Agata di Militello": "0", "Sant'Alessio Siculo": "0",
         "Sant'Angelo di Brolo": "0", "Santa Domenica Vittoria": "0",
         "Santa Lucia del Mela": "0", "Santa Marina Salina": "0",
