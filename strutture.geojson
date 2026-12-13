@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.1900, 45.4642]
+      },
+      "properties": {
+        "name": "Struttura A",
+        "category": "ufficio",
+        "address": "Via Roma 1, Milano"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.2100, 45.4780]
+      },
+      "properties": {
+        "name": "Struttura B",
+        "category": "magazzino",
+        "address": "Via Verdi 10, Milano"
+      }
+    }
+  ]
+}

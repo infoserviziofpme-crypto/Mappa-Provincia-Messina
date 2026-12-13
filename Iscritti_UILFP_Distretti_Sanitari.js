@@ -6,14 +6,14 @@
 // =============================================================
 
 const TABELLA_ISCRITTI_UILFP_DISTRETTI_SANITARI = `
-Messina|91
-Barcellona Pozzo di Gotto|21
-Milazzo|46
-Lipari|14
-Patti|131
+Messina|86
+Barcellona Pozzo di Gotto|23
+Milazzo|43
+Lipari|15
+Patti|129
 Mistretta|16
-Sant'Agata di Militello|216
-Taormina|133
+Sant'Agata di Militello|206
+Taormina|129
 `;
 
 const ISCRITTI_UILFP_DISTRETTI_SANITARI = (function(raw) {

@@ -6,9 +6,9 @@
 // =============================================================
 
 const TABELLA_ISCRITTI_UILFP_OSPEDALI = `
-AOU Policlinico G. Martino|0
-A.O. Papardo|0
-IRCCS Centro Neurolesi Bonino Pulejo|0
+AOU Policlinico G. Martino|366
+A.O. Papardo|478
+IRCCS Centro Neurolesi Bonino Pulejo|426
 Ospedale San Vincenzo|0
 Ospedale San Salvatore|0
 Ospedale Cutroni Zodda|0
