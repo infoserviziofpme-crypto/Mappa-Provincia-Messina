@@ -35,7 +35,6 @@
             display: block; margin-top: 4px; font-size: 12px; color: #555;
         }
 
-        /* Stile per il testo Iscritti UIL */
         .iscritti-uil {
             display: block;
             margin-top: 8px;
@@ -46,10 +45,89 @@
             color: #333;
         }
         .iscritti-numero {
-            /* Numeri: 17px (12px base + 5px), in rosso */
             font-size: 17px;
             color: red;
             font-weight: 900;
+        }
+
+        /* ============================================================ */
+        /* LEGENDA LATERALE SINISTRA                                    */
+        /* ============================================================ */
+        #legenda {
+            position: absolute;
+            top: 80px;
+            left: 10px;
+            width: 320px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+            z-index: 1000;
+            display: none;
+            font-size: 13px;
+            color: #333;
+        }
+        #legenda.attiva { display: block; }
+        #legenda h2 {
+            margin: 0;
+            padding: 10px 12px;
+            background: #2c3e50;
+            color: white;
+            font-size: 15px;
+            border-radius: 8px 8px 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        #legenda .sezione {
+            border-bottom: 2px solid #ccc;
+        }
+        #legenda .sezione:last-child { border-bottom: none; }
+        #legenda .sezione-header {
+            background: #ecf0f1;
+            padding: 8px 12px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 13px;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #legenda .sezione-header .totale {
+            font-size: 11px;
+            background: #d9534f;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        #legenda table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        #legenda td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+        #legenda tr:hover {
+            background: #f0f8ff;
+            cursor: pointer;
+        }
+        #legenda tr:last-child td { border-bottom: none; }
+        #legenda .nome { width: 72%; }
+        #legenda .iscritti {
+            text-align: right;
+            font-weight: bold;
+            color: #d9534f;
+            width: 28%;
+        }
+        #legenda .freccia {
+            color: #999;
+            font-size: 10px;
+            margin-left: 4px;
         }
     </style>
 </head>
@@ -57,13 +135,30 @@
 
     <div id="map"></div>
 
+    <!-- ============================================================ -->
+    <!-- LEGENDA LATERALE SINISTRA                                    -->
+    <!-- ============================================================ -->
+    <div id="legenda">
+        <h2>Legenda UIL FP - Iscritti</h2>
+        <div id="legenda-contenuto"></div>
+    </div>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
     <!-- ============================================================ -->
-    <!-- FILE ESTERNI CON I DATI                                      -->
+    <!-- FILE ESTERNI CON I DATI (iscritti UIL FP)                    -->
     <!-- ============================================================ -->
-    <script src="dati_uil.js"></script>
+    <script src="Iscritti_UILFP_Comuni.js"></script>
+    <script src="Iscritti_UILFP_Distretti_Sanitari.js"></script>
+    <script src="Iscritti_UILFP_Strutture_ASP.js"></script>
+    <script src="Iscritti_UILFP_Ospedali.js"></script>
+    <script src="Iscritti_UILFP_Funzioni_Locali.js"></script>
+    <script src="Iscritti_UILFP_Distretti_Legali.js"></script>
+
+    <!-- ============================================================ -->
+    <!-- FILE ESTERNI CON I DATI GEOGRAFICI E ANAGRAFICI              -->
+    <!-- ============================================================ -->
     <script src="dati_comuni.js"></script>
     <script src="dati_distretti_asp.js"></script>
     <script src="dati_strutture_asp.js"></script>
@@ -90,7 +185,6 @@
         // 2. FUNZIONI DI SUPPORTO
         // =============================================================
 
-        // Genera la riga "Iscritti UIL FP n. ..."
         function generaTestoUIL(numero) {
             const numString = String(numero !== undefined && numero !== null ? numero : "0").trim();
 
@@ -104,8 +198,6 @@
             return `<div class="iscritti-uil">Iscritti UIL FP n. <span class="iscritti-numero">${contenuto}</span></div>`;
         }
 
-        // Restituisce true SOLO se il valore rappresenta un numero > 0.
-        // Gestisce: undefined, null, "", "0", " 0 ", 0, numeri negativi.
         function haIscritti(valore) {
             if (valore === undefined || valore === null) return false;
             const s = String(valore).trim();
@@ -115,13 +207,7 @@
         }
 
         // =============================================================
-        // 3-7. DATI (in file esterni: dati_comuni.js, dati_distretti_asp.js,
-        //      dati_strutture_asp.js, dati_ospedali.js,
-        //      dati_funzioni_locali.js, dati_distretti_legali.js)
-        // =============================================================
-
-        // =============================================================
-        // 8. STATO GLOBALE E FUNZIONI DI STILE
+        // 3. STATO GLOBALE E FUNZIONI DI STILE
         // =============================================================
         let confiniLayer = null;
         const confiniPerComune = {};
@@ -168,8 +254,6 @@
             }
         }
 
-        // I confini dei comuni sono SEMPRE visibili.
-        // Questa funzione gestisce solo lo stile (neutro vs colorato per distretto).
         function aggiornaEvidenziazione() {
             const distrettiAttivo = map.hasLayer(distrettiLayer);
             const struttureAttivo = map.hasLayer(struttureLayer);
@@ -178,7 +262,6 @@
             const sanitarioAttivo = distrettiAttivo || struttureAttivo || ospedaliAttivo;
 
             if (!confiniLayer) return;
-
             if (!map.hasLayer(confiniLayer)) map.addLayer(confiniLayer);
 
             if (!sanitarioAttivo) {
@@ -193,9 +276,106 @@
         }
 
         // =============================================================
-        // 9. LAYER DEI COMUNI
+        // 4. LEGENDA LATERALE DINAMICA
+        // =============================================================
+        // Struttura dati: per ogni categoria, un array di voci:
+        //   { id, nome, iscritti, azione }
+        // dove azione() fa zoom + apertura popup.
+        // =============================================================
+        const legendaVoci = {
+            comuni: [],
+            distretti: [],
+            strutture: [],
+            ospedali: [],
+            funzioni: [],
+            legali: []
+        };
+
+        const legendaEtichette = {
+            comuni: "Comuni",
+            distretti: "Distretti ASP",
+            strutture: "Strutture ASP",
+            ospedali: "Ospedali",
+            funzioni: "Funzioni Locali",
+            legali: "Distretti Legali"
+        };
+
+        // Mappa layer -> chiave categoria, per aggiornaLegenda
+        const layerPerCategoria = {};
+
+        let idVoceCounter = 0;
+
+        function aggiungiVoceLegenda(categoria, nome, iscritti, azione) {
+            const id = ++idVoceCounter;
+            legendaVoci[categoria].push({ id, nome, iscritti, azione });
+            return id;
+        }
+
+        function aggiornaLegenda() {
+            const contenitore = document.getElementById('legenda-contenuto');
+            const legendaEl = document.getElementById('legenda');
+            const parti = [];
+            let haContenuto = false;
+
+            for (const catKey of Object.keys(legendaVoci)) {
+                const layer = layerPerCategoria[catKey];
+                if (!layer || !map.hasLayer(layer)) continue;
+
+                const voci = legendaVoci[catKey];
+                if (voci.length === 0) continue;
+
+                haContenuto = true;
+
+                // Ordina per iscritti decrescenti
+                const ordinate = [...voci].sort((a, b) => b.iscritti - a.iscritti);
+                const totale = ordinate.reduce((s, v) => s + v.iscritti, 0);
+
+                let html = `<div class="sezione">
+                    <div class="sezione-header">
+                        <span>${legendaEtichette[catKey]}</span>
+                        <span class="totale">Totale: ${totale}</span>
+                    </div>
+                    <table>`;
+
+                ordinate.forEach(v => {
+                    html += `<tr data-cat="${catKey}" data-id="${v.id}">
+                        <td class="nome">${v.nome}</td>
+                        <td class="iscritti">${v.iscritti} <span class="freccia">▶</span></td>
+                    </tr>`;
+                });
+
+                html += `</table></div>`;
+                parti.push(html);
+            }
+
+            if (!haContenuto) {
+                legendaEl.classList.remove('attiva');
+                contenitore.innerHTML = '';
+                return;
+            }
+
+            contenitore.innerHTML = parti.join('');
+            legendaEl.classList.add('attiva');
+
+            // Listener click sulle righe
+            contenitore.querySelectorAll('tr[data-cat]').forEach(tr => {
+                tr.addEventListener('click', () => {
+                    const cat = tr.dataset.cat;
+                    const id = parseInt(tr.dataset.id, 10);
+                    const voce = legendaVoci[cat].find(v => v.id === id);
+                    if (voce && typeof voce.azione === 'function') {
+                        voce.azione();
+                    }
+                });
+            });
+        }
+
+        // =============================================================
+        // 5. LAYER DEI COMUNI
         // =============================================================
         const comuniLayer = L.layerGroup();
+        layerPerCategoria.comuni = comuniLayer;
+
         const comuniGeoJSON_URL = 'https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/limits_P_83_municipalities.geojson';
 
         fetch(comuniGeoJSON_URL)
@@ -211,10 +391,8 @@
 
                         const centro = layer.getBounds().getCenter();
                         const popolazione = POPOLAZIONI[nomeComune] || 5000;
-                        const numUIL = DATI_UIL.comuni[nomeComune];
+                        const numUIL = ISCRITTI_UILFP_COMUNI[nomeComune];
 
-                        // MODIFICA: l'icona del municipio viene aggiunta
-                        // SOLO se il comune ha iscritti UIL (> 0).
                         if (haIscritti(numUIL)) {
                             const logPop = Math.log10(popolazione);
                             const size = Math.round(Math.max(14, Math.min(40, 14 + ((logPop - 2.7) / 2.64) * 26)));
@@ -224,6 +402,15 @@
                                 iconSize: [size, size], iconAnchor: [size / 2, size / 2]
                             });
                             comuniLayer.addLayer(L.marker(centro, { icon: iconaMunicipio, interactive: false }));
+
+                            // Aggiungi alla legenda
+                            aggiungiVoceLegenda('comuni', nomeComune, Number(numUIL), function() {
+                                map.setView(centro, 12);
+                                setTimeout(() => {
+                                    const l = confiniPerComune[nomeComune];
+                                    if (l) l.openPopup();
+                                }, 200);
+                            });
                         }
 
                         layer.bindPopup(function() {
@@ -250,27 +437,32 @@
 
                 map.addLayer(confiniLayer);
                 aggiornaEvidenziazione();
+                aggiornaLegenda();
             })
             .catch(error => console.error('Errore nel caricamento dei comuni:', error));
 
         // =============================================================
-        // 10. LAYER DEI DISTRETTI ASP
+        // 6. LAYER DEI DISTRETTI ASP
         // =============================================================
         const distrettiLayer = L.layerGroup();
+        layerPerCategoria.distretti = distrettiLayer;
+
         for (const [nomeDistretto, coord] of Object.entries(CENTRI_DISTRETTI)) {
-            // MODIFICA: salta il distretto se non ha iscritti
-            if (!haIscritti(DATI_UIL.distrettiAsp[nomeDistretto])) continue;
+            const numUIL = ISCRITTI_UILFP_DISTRETTI_SANITARI[nomeDistretto];
+            if (!haIscritti(numUIL)) continue;
 
             const colore = COLORI_DISTRETTI[nomeDistretto];
-            distrettiLayer.addLayer(
-                L.marker(coord, {
-                    icon: L.divIcon({
-                        className: 'distretto-icon',
-                        html: `<div style="background-color:${colore}; width:36px; height:36px; border-radius:50%; border:3px solid white; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; box-shadow:0 0 8px rgba(0,0,0,0.6);"><i class="fas fa-hospital"></i></div>`,
-                        iconSize: [36, 36], iconAnchor: [18, 18]
-                    })
-                }).bindPopup(`<b>Distretto di ${nomeDistretto}</b><br>ASP 5 Messina${generaTestoUIL(DATI_UIL.distrettiAsp[nomeDistretto])}`)
-            );
+
+            const markerDistretto = L.marker(coord, {
+                icon: L.divIcon({
+                    className: 'distretto-icon',
+                    html: `<div style="background-color:${colore}; width:36px; height:36px; border-radius:50%; border:3px solid white; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; box-shadow:0 0 8px rgba(0,0,0,0.6);"><i class="fas fa-hospital"></i></div>`,
+                    iconSize: [36, 36], iconAnchor: [18, 18]
+                })
+            }).bindPopup(`<b>Distretto di ${nomeDistretto}</b><br>ASP 5 Messina${generaTestoUIL(numUIL)}`);
+
+            distrettiLayer.addLayer(markerDistretto);
+
             distrettiLayer.addLayer(
                 L.marker(coord, {
                     icon: L.divIcon({
@@ -281,10 +473,16 @@
                     interactive: false
                 })
             );
+
+            // Aggiungi alla legenda
+            aggiungiVoceLegenda('distretti', nomeDistretto, Number(numUIL), function() {
+                map.setView(coord, 11);
+                setTimeout(() => markerDistretto.openPopup(), 200);
+            });
         }
 
         // =============================================================
-        // 11. LAYER DELLE STRUTTURE ASP
+        // 7. LAYER DELLE STRUTTURE ASP
         // =============================================================
         const struttureLayer = L.markerClusterGroup({
             maxClusterRadius: 50,
@@ -295,10 +493,10 @@
                 });
             }
         });
+        layerPerCategoria.strutture = struttureLayer;
 
         STRUTTURE_ASP.forEach(struttura => {
-            // MODIFICA: salta la struttura se non ha iscritti
-            const numUIL = DATI_UIL.struttureAsp[struttura.nome];
+            const numUIL = ISCRITTI_UILFP_STRUTTURE_ASP[struttura.nome];
             if (!haIscritti(numUIL)) return;
 
             const colore = COLORI_DISTRETTI[struttura.distretto] || "#5bc0de";
@@ -307,18 +505,22 @@
                 html: `<div style="background-color:${colore}; width:18px; height:18px; border-radius:50%; border:2px solid white; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:12px; box-shadow:0 0 4px rgba(0,0,0,0.4);">+</div>`,
                 iconSize: [18, 18], iconAnchor: [9, 9]
             });
-            struttureLayer.addLayer(
-                L.marker([struttura.lat, struttura.lng], { icon: icona }).bindPopup(`
-                    <b>${struttura.nome}</b><br>
-                    <span style="font-size:12px; color:#666;">${struttura.tipo}</span><br>
-                    <span style="font-size:12px; color:#666;">🏥 Distretto: <b>${struttura.distretto}</b></span>
-                    ${generaTestoUIL(numUIL)}
-                `)
-            );
+
+            const marker = L.marker([struttura.lat, struttura.lng], { icon: icona }).bindPopup(`
+                <b>${struttura.nome}</b><br>
+                <span style="font-size:12px; color:#666;">${struttura.tipo}</span><br>
+                <span style="font-size:12px; color:#666;">🏥 Distretto: <b>${struttura.distretto}</b></span>
+                ${generaTestoUIL(numUIL)}
+            `);
+            struttureLayer.addLayer(marker);
+
+            aggiungiVoceLegenda('strutture', struttura.nome, Number(numUIL), function() {
+                struttureLayer.zoomToShowLayer(marker, () => marker.openPopup());
+            });
         });
 
         // =============================================================
-        // 12. LAYER DEGLI OSPEDALI
+        // 8. LAYER DEGLI OSPEDALI
         // =============================================================
         const ospedaliLayer = L.markerClusterGroup({
             maxClusterRadius: 60,
@@ -329,10 +531,10 @@
                 });
             }
         });
+        layerPerCategoria.ospedali = ospedaliLayer;
 
         OSPEDALI.forEach(ospedale => {
-            // MODIFICA: salta l'ospedale se non ha iscritti
-            const numUIL = DATI_UIL.ospedali[ospedale.nome];
+            const numUIL = ISCRITTI_UILFP_OSPEDALI[ospedale.nome];
             if (!haIscritti(numUIL)) return;
 
             const colore = COLORI_DISTRETTI[ospedale.distretto] || "#d9534f";
@@ -349,11 +551,16 @@
             if (ospedale.note) popupContent += `<span class="popup-nota">📌 ${ospedale.note}</span>`;
             popupContent += generaTestoUIL(numUIL);
 
-            ospedaliLayer.addLayer(L.marker([ospedale.lat, ospedale.lng], { icon: icona }).bindPopup(popupContent));
+            const marker = L.marker([ospedale.lat, ospedale.lng], { icon: icona }).bindPopup(popupContent);
+            ospedaliLayer.addLayer(marker);
+
+            aggiungiVoceLegenda('ospedali', ospedale.nome, Number(numUIL), function() {
+                ospedaliLayer.zoomToShowLayer(marker, () => marker.openPopup());
+            });
         });
 
         // =============================================================
-        // 13. LAYER DELLE FUNZIONI LOCALI
+        // 9. LAYER DELLE FUNZIONI LOCALI
         // =============================================================
         const funzioniLocaliLayer = L.markerClusterGroup({
             maxClusterRadius: 40,
@@ -364,10 +571,10 @@
                 });
             }
         });
+        layerPerCategoria.funzioni = funzioniLocaliLayer;
 
         FUNZIONI_LOCALI.forEach(sede => {
-            // MODIFICA: salta la sede se non ha iscritti
-            const numUIL = DATI_UIL.funzioniLocali[sede.nome];
+            const numUIL = ISCRITTI_UILFP_FUNZIONI_LOCALI[sede.nome];
             if (!haIscritti(numUIL)) return;
 
             const icona = L.divIcon({
@@ -392,10 +599,17 @@
             });
 
             funzioniLocaliLayer.addLayer(marker);
+
+            aggiungiVoceLegenda('funzioni', sede.nome, Number(numUIL), function() {
+                funzioniLocaliLayer.zoomToShowLayer(marker, () => {
+                    marker.openPopup();
+                    evidenziaComuniDiCompetenza(sede.comuniCompetenza);
+                });
+            });
         });
 
         // =============================================================
-        // 14. LAYER DEI DISTRETTI LEGALI
+        // 10. LAYER DEI DISTRETTI LEGALI
         // =============================================================
         const distrettiLegaliLayer = L.markerClusterGroup({
             maxClusterRadius: 40,
@@ -406,10 +620,10 @@
                 });
             }
         });
+        layerPerCategoria.legali = distrettiLegaliLayer;
 
         DISTRETTI_LEGALI.forEach(sede => {
-            // MODIFICA: salta il distretto legale se non ha iscritti
-            const numUIL = DATI_UIL.distrettiLegali[sede.nome];
+            const numUIL = ISCRITTI_UILFP_DISTRETTI_LEGALI[sede.nome];
             if (!haIscritti(numUIL)) return;
 
             const icona = L.divIcon({
@@ -434,15 +648,18 @@
             });
 
             distrettiLegaliLayer.addLayer(marker);
+
+            aggiungiVoceLegenda('legali', sede.nome, Number(numUIL), function() {
+                distrettiLegaliLayer.zoomToShowLayer(marker, () => {
+                    marker.openPopup();
+                    evidenziaComuniDiCompetenza(sede.comuniCompetenza);
+                });
+            });
         });
 
         // =============================================================
-        // 15. AGGIUNTA DEI LAYER E CONTROLLO
+        // 11. CONTROLLO LAYER IN ALTO A DESTRA
         // =============================================================
-        // Nessun layer aggiunto automaticamente: i checkbox partono
-        // tutti deselezionati. I confini dei comuni (confiniLayer)
-        // sono già stati aggiunti nel fetch e restano sempre visibili.
-
         const overlayMaps = {
             "Comuni": comuniLayer,
             "Distretti ASP": distrettiLayer,
@@ -451,17 +668,23 @@
             "Funzioni Locali": funzioniLocaliLayer,
             "Distretti Legali": distrettiLegaliLayer
         };
-        L.control.layers(null, overlayMaps, { collapsed: false }).addTo(map);
+        L.control.layers(null, overlayMaps, { collapsed: false, position: 'topright' }).addTo(map);
 
-        map.on('overlayadd', aggiornaEvidenziazione);
-        map.on('overlayremove', aggiornaEvidenziazione);
+        map.on('overlayadd', function() {
+            aggiornaEvidenziazione();
+            aggiornaLegenda();
+        });
+        map.on('overlayremove', function() {
+            aggiornaEvidenziazione();
+            aggiornaLegenda();
+        });
 
         map.on('popupclose', function() {
             aggiornaEvidenziazione();
         });
 
         // =============================================================
-        // 16. CHIUSURA AUTOMATICA DEL SERVER
+        // 12. CHIUSURA AUTOMATICA DEL SERVER
         // =============================================================
         (function() {
             let gia_inviato = false;
