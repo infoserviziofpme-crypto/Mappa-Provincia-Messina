@@ -79,6 +79,19 @@
             position: sticky;
             top: 0;
             z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #legenda-chiudi {
+            display: none;
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px 8px;
+            line-height: 1;
         }
         #legenda .sezione {
             border-bottom: 2px solid #ccc;
@@ -129,6 +142,77 @@
             font-size: 10px;
             margin-left: 4px;
         }
+
+        /* ============================================================ */
+        /* PULSANTE TOGGLE LEGENDA (solo mobile)                        */
+        /* ============================================================ */
+        #legenda-toggle {
+            display: none;
+        }
+
+        /* ============================================================ */
+        /* TABLET (768 - 991px)                                         */
+        /* ============================================================ */
+        @media (min-width: 768px) and (max-width: 991px) {
+            #legenda {
+                width: 260px;
+                font-size: 12px;
+            }
+            #legenda h2 { font-size: 14px; padding: 8px 10px; }
+            #legenda td { padding: 5px 10px; font-size: 11px; }
+            #legenda .sezione-header { padding: 7px 10px; font-size: 12px; }
+        }
+
+        /* ============================================================ */
+        /* MOBILE (< 768px)                                             */
+        /* ============================================================ */
+        @media (max-width: 767px) {
+            #legenda {
+                top: 60px;
+                left: 10px;
+                width: min(320px, 92vw);
+                max-height: calc(100vh - 180px);
+                font-size: 14px;
+            }
+            #legenda h2 {
+                font-size: 16px;
+                padding: 12px 14px;
+            }
+            #legenda-chiudi {
+                display: block;
+            }
+            #legenda td {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+            #legenda .sezione-header {
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+            #legenda .iscritti { font-size: 14px; }
+            #legenda .freccia { font-size: 12px; }
+
+            #legenda-toggle {
+                position: absolute;
+                bottom: 20px;
+                left: 20px;
+                width: 52px;
+                height: 52px;
+                border-radius: 50%;
+                background: #2c3e50;
+                color: white;
+                border: none;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+                cursor: pointer;
+                z-index: 1002;
+                font-size: 20px;
+                align-items: center;
+                justify-content: center;
+            }
+            #legenda-toggle.visibile {
+                display: flex;
+            }
+        }
     </style>
 </head>
 <body>
@@ -139,9 +223,19 @@
     <!-- LEGENDA LATERALE SINISTRA                                    -->
     <!-- ============================================================ -->
     <div id="legenda">
-        <h2>Legenda UIL FP - Iscritti</h2>
+        <h2>
+            <span>Legenda UIL FP - Iscritti</span>
+            <button id="legenda-chiudi" title="Chiudi"><i class="fas fa-times"></i></button>
+        </h2>
         <div id="legenda-contenuto"></div>
     </div>
+
+    <!-- ============================================================ -->
+    <!-- PULSANTE FAB PER APRIRE LA LEGENDA (solo mobile)             -->
+    <!-- ============================================================ -->
+    <button id="legenda-toggle" title="Mostra/nascondi legenda">
+        <i class="fas fa-list"></i>
+    </button>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
@@ -204,6 +298,10 @@
             if (s === "" || s === "0") return false;
             const n = Number(s);
             return !isNaN(n) && n > 0;
+        }
+
+        function isMobile() {
+            return window.matchMedia('(max-width: 767px)').matches;
         }
 
         // =============================================================
@@ -278,10 +376,6 @@
         // =============================================================
         // 4. LEGENDA LATERALE DINAMICA
         // =============================================================
-        // Struttura dati: per ogni categoria, un array di voci:
-        //   { id, nome, iscritti, azione }
-        // dove azione() fa zoom + apertura popup.
-        // =============================================================
         const legendaVoci = {
             comuni: [],
             distretti: [],
@@ -300,10 +394,10 @@
             legali: "Distretti Legali"
         };
 
-        // Mappa layer -> chiave categoria, per aggiornaLegenda
         const layerPerCategoria = {};
 
         let idVoceCounter = 0;
+        let legendaApertaMobile = false;
 
         function aggiungiVoceLegenda(categoria, nome, iscritti, azione) {
             const id = ++idVoceCounter;
@@ -311,9 +405,23 @@
             return id;
         }
 
+        function impostaStatoLegendaMobile(apri) {
+            legendaApertaMobile = apri;
+            const legendaEl = document.getElementById('legenda');
+            const toggleBtn = document.getElementById('legenda-toggle');
+            legendaEl.classList.toggle('attiva', apri);
+            if (toggleBtn) {
+                toggleBtn.classList.toggle('aperto', apri);
+                toggleBtn.innerHTML = apri
+                    ? '<i class="fas fa-times"></i>'
+                    : '<i class="fas fa-list"></i>';
+            }
+        }
+
         function aggiornaLegenda() {
             const contenitore = document.getElementById('legenda-contenuto');
             const legendaEl = document.getElementById('legenda');
+            const toggleBtn = document.getElementById('legenda-toggle');
             const parti = [];
             let haContenuto = false;
 
@@ -326,7 +434,6 @@
 
                 haContenuto = true;
 
-                // Ordina per iscritti decrescenti
                 const ordinate = [...voci].sort((a, b) => b.iscritti - a.iscritti);
                 const totale = ordinate.reduce((s, v) => s + v.iscritti, 0);
 
@@ -348,16 +455,19 @@
                 parti.push(html);
             }
 
+            const mobile = isMobile();
+
             if (!haContenuto) {
                 legendaEl.classList.remove('attiva');
                 contenitore.innerHTML = '';
+                if (toggleBtn) toggleBtn.classList.remove('visibile', 'aperto');
+                legendaApertaMobile = false;
                 return;
             }
 
             contenitore.innerHTML = parti.join('');
-            legendaEl.classList.add('attiva');
 
-            // Listener click sulle righe
+            // Listener sulle righe
             contenitore.querySelectorAll('tr[data-cat]').forEach(tr => {
                 tr.addEventListener('click', () => {
                     const cat = tr.dataset.cat;
@@ -365,9 +475,21 @@
                     const voce = legendaVoci[cat].find(v => v.id === id);
                     if (voce && typeof voce.azione === 'function') {
                         voce.azione();
+                        // Su mobile chiudi la legenda dopo il click, per mostrare la mappa
+                        if (mobile) {
+                            impostaStatoLegendaMobile(false);
+                        }
                     }
                 });
             });
+
+            if (mobile) {
+                if (toggleBtn) toggleBtn.classList.add('visibile');
+                legendaEl.classList.toggle('attiva', legendaApertaMobile);
+            } else {
+                // Desktop/tablet: comportamento invariato
+                legendaEl.classList.add('attiva');
+            }
         }
 
         // =============================================================
@@ -403,7 +525,6 @@
                             });
                             comuniLayer.addLayer(L.marker(centro, { icon: iconaMunicipio, interactive: false }));
 
-                            // Aggiungi alla legenda
                             aggiungiVoceLegenda('comuni', nomeComune, Number(numUIL), function() {
                                 map.setView(centro, 12);
                                 setTimeout(() => {
@@ -474,7 +595,6 @@
                 })
             );
 
-            // Aggiungi alla legenda
             aggiungiVoceLegenda('distretti', nomeDistretto, Number(numUIL), function() {
                 map.setView(coord, 11);
                 setTimeout(() => markerDistretto.openPopup(), 200);
@@ -663,7 +783,7 @@
         const overlayMaps = {
             "Comuni": comuniLayer,
             "Distretti ASP": distrettiLayer,
-            // "Strutture ASP": struttureLayer,
+            "Strutture ASP": struttureLayer,
             "Ospedali": ospedaliLayer,
             "Funzioni Locali": funzioniLocaliLayer,
             "Distretti Legali": distrettiLegaliLayer
@@ -684,7 +804,35 @@
         });
 
         // =============================================================
-        // 12. CHIUSURA AUTOMATICA DEL SERVER
+        // 12. EVENTI LEGENDA (FAB + CHIUDI + RESIZE)
+        // =============================================================
+        document.getElementById('legenda-toggle').addEventListener('click', function() {
+            impostaStatoLegendaMobile(!legendaApertaMobile);
+        });
+
+        document.getElementById('legenda-chiudi').addEventListener('click', function() {
+            impostaStatoLegendaMobile(false);
+        });
+
+        // Rerender al cambio di breakpoint (mobile <-> desktop/tablet)
+        const mqMobile = window.matchMedia('(max-width: 767px)');
+        if (mqMobile.addEventListener) {
+            mqMobile.addEventListener('change', function() {
+                if (!mqMobile.matches) {
+                    // Uscita da mobile: resetta lo stato
+                    legendaApertaMobile = false;
+                    const toggleBtn = document.getElementById('legenda-toggle');
+                    if (toggleBtn) {
+                        toggleBtn.classList.remove('aperto');
+                        toggleBtn.innerHTML = '<i class="fas fa-list"></i>';
+                    }
+                }
+                aggiornaLegenda();
+            });
+        }
+
+        // =============================================================
+        // 13. CHIUSURA AUTOMATICA DEL SERVER
         // =============================================================
         (function() {
             let gia_inviato = false;
